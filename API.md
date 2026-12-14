@@ -1,76 +1,89 @@
 Miningcore exposes an HTTP REST API, WebSocket notification relay, and Prometheus metrics endpoint at `http://localhost:4000` by default (configurable under `api` in `config.json`).
 
-> **Notes**
-> * By default, `null` JSON properties are omitted (`api.legacyNullValueHandling: false`).
-> * Rate limiting is enabled by default (`5` requests per `1s` per IP, excluding localhost, `/api/admin`, `/metrics`, and `/notifications`).
-> * Pagination query parameters `page` are **0-indexed** (`page=0` is the first page).
-> * CORS is enabled (`AllowAnyOrigin`, `AllowAnyMethod`, `AllowAnyHeader`).
-> * In `DEBUG` builds, an OpenAPI/Swagger specification is served via NSwag.
+> **Notes:**
+>
+> - By default, `null` JSON properties are omitted (`api.legacyNullValueHandling: false`).
+> - Rate limiting is enabled by default (`5` requests per `1s` per IP, excluding localhost, `/api/admin`, `/metrics`, and `/notifications`).
+> - Pagination query parameters `page` are **0-indexed** (`page=0` is the first page).
+> - CORS is enabled (`AllowAnyOrigin`, `AllowAnyMethod`, `AllowAnyHeader`).
+> - In `DEBUG` builds, an OpenAPI/Swagger specification is served via NSwag.
 
 ## Endpoints
 
 ### Cluster & Utility
-* `GET /api/help` — Plain-text list of all registered HTTP routes
-* `GET /api/health-check` — Health check (`👍`)
-* `GET /api/blocks` — Paged blocks across all enabled pools
+
+- `GET /api/help` — Plain-text list of all registered HTTP routes
+- `GET /api/health-check` — Health check (`👍`)
+- `GET /api/blocks` — Paged blocks across all enabled pools
 
 ### Pools
-* `GET /api/pools` — All enabled pools and live stats
-* `GET /api/pools/<pool-id>` — Single pool configuration and stats
-* `GET /api/pools/<pool-id>/performance` — Pool performance history
-* `GET /api/pools/<pool-id>/miners` — Top miners by hashrate
-* `GET /api/pools/<pool-id>/blocks` & `GET /api/v2/pools/<pool-id>/blocks` — Paged pool blocks
-* `GET /api/pools/<pool-id>/payments` & `GET /api/v2/pools/<pool-id>/payments` — Paged pool payments
+
+- `GET /api/pools` — All enabled pools and live stats
+- `GET /api/pools/<pool-id>` — Single pool configuration and stats
+- `GET /api/pools/<pool-id>/performance` — Pool performance history
+- `GET /api/pools/<pool-id>/miners` — Top miners by hashrate
+- `GET /api/pools/<pool-id>/blocks` and `GET /api/v2/pools/<pool-id>/blocks` — Paged pool blocks
+- `GET /api/pools/<pool-id>/payments` and `GET /api/v2/pools/<pool-id>/payments` — Paged pool payments
 
 ### Miners
-* `GET /api/pools/<pool-id>/miners/<address>` — Miner summary, workers, and performance samples
-* `GET /api/pools/<pool-id>/miners/<address>/payments` & `GET /api/v2/pools/<pool-id>/miners/<address>/payments` — Miner payment history
-* `GET /api/pools/<pool-id>/miners/<address>/balancechanges` & `GET /api/v2/pools/<pool-id>/miners/<address>/balancechanges` — Miner balance change ledger
-* `GET /api/pools/<pool-id>/miners/<address>/earnings/daily` & `GET /api/v2/pools/<pool-id>/miners/<address>/earnings/daily` — Daily miner earnings
-* `GET /api/pools/<pool-id>/miners/<address>/performance` — Miner worker performance samples
-* `GET /api/pools/<pool-id>/miners/<address>/settings` — Read miner payout settings
-* `POST /api/pools/<pool-id>/miners/<address>/settings` — Update miner payout threshold
 
-### Admin (IP-whitelisted, localhost only by default)
-* `GET /api/admin/stats/gc`
-* `POST /api/admin/forcegc`
-* `GET /api/admin/pools/<pool-id>/miners/<address>/getbalance`
-* `GET /api/admin/pools/<pool-id>/miners/<address>/settings`
-* `POST /api/admin/pools/<pool-id>/miners/<address>/settings`
+- `GET /api/pools/<pool-id>/miners/<address>` — Miner summary, workers, and performance samples
+- `GET /api/pools/<pool-id>/miners/<address>/payments` and `GET /api/v2/pools/<pool-id>/miners/<address>/payments` — Miner payment history
+- `GET /api/pools/<pool-id>/miners/<address>/balancechanges` and `GET /api/v2/pools/<pool-id>/miners/<address>/balancechanges` — Miner balance change ledger
+- `GET /api/pools/<pool-id>/miners/<address>/earnings/daily` and `GET /api/v2/pools/<pool-id>/miners/<address>/earnings/daily` — Daily miner earnings
+- `GET /api/pools/<pool-id>/miners/<address>/performance` — Miner worker performance samples
+- `GET /api/pools/<pool-id>/miners/<address>/settings` — Read miner payout settings
+- `POST /api/pools/<pool-id>/miners/<address>/settings` — Update miner payout threshold
+
+### Admin (IP-Whitelisted, Localhost Only by Default)
+
+- `GET /api/admin/stats/gc`
+- `POST /api/admin/forcegc`
+- `GET /api/admin/pools/<pool-id>/miners/<address>/getbalance`
+- `GET /api/admin/pools/<pool-id>/miners/<address>/settings`
+- `POST /api/admin/pools/<pool-id>/miners/<address>/settings`
 
 ### Real-Time & Metrics
-* `WS /notifications` (`ws://` or `wss://`) — Live WebSocket event stream
-* `GET /metrics` — Prometheus metrics (IP-whitelisted, localhost only by default)
+
+- `WS /notifications` (`ws://` or `wss://`) — Live WebSocket event stream
+- `GET /metrics` — Prometheus metrics (IP-whitelisted, localhost only by default)
 
 ---
 
 ## Cluster & Utility
 
 ### `GET /api/help`
+
 Returns a newline-delimited list of active routes and HTTP methods.
 
 ### `GET /api/health-check`
+
 Returns `200 OK` with `👍`.
 
 ### `GET /api/blocks`
+
 Returns paged blocks across all enabled pools.
 
 **Query Parameters:**
-* `page` (int, default `0`) — 0-based page index
-* `pageSize` (int, default `15`)
-* `state` (repeatable enum: `confirmed`, `pending`, `orphaned`; defaults to all three)
+
+- `page` (int, default `0`) — 0-based page index
+- `pageSize` (int, default `15`)
+- `state` (repeatable enum: `confirmed`, `pending`, `orphaned`; defaults to all three)
 
 ---
 
 ## Pools
 
 ### `GET /api/pools`
+
 Returns summary configuration and current stats for all enabled pools.
 
 **Query Parameters:**
-* `topMinersRange` (uint, default `24`) — Lookback window in hours for `topMiners`
+
+- `topMinersRange` (uint, default `24`) — Lookback window in hours for `topMiners`
 
 **Example Response:**
+
 ```jsonc
 {
   "pools": [
@@ -149,16 +162,20 @@ Returns summary configuration and current stats for all enabled pools.
 > **Note:** Sensitive fields (`ports.*.tlsPfxFile`, `ports.*.tlsPfxPassword`, and `paymentProcessing.walletPassword`) are automatically stripped from API responses.
 
 ### `GET /api/pools/<pool-id>`
+
 Returns `{ "pool": { ... } }` with the same `PoolInfo` structure for a single pool. Accepts `?topMinersRange=24`.
 
 ### `GET /api/pools/<pool-id>/performance`
+
 Returns aggregated pool and network stats samples.
 
 **Query Parameters:**
-* `r` — Range: `Day` (default, last 24 hours) or `Month` (last 30 days)
-* `i` — Interval: `Hour` (default) or `Day`
+
+- `r` — Range: `Day` (default, last 24 hours) or `Month` (last 30 days)
+- `i` — Interval: `Hour` (default) or `Day`
 
 **Example Response:**
+
 ```json
 {
   "stats": [
@@ -175,22 +192,27 @@ Returns aggregated pool and network stats samples.
 ```
 
 ### `GET /api/pools/<pool-id>/miners`
+
 Returns top miners by hashrate.
 
 **Query Parameters:**
-* `page` (int, default `0`)
-* `pageSize` (int, default `15`)
-* `topMinersRange` (uint, default `24`) — Lookback window in hours
 
-### `GET /api/pools/<pool-id>/blocks` & `/api/v2/pools/<pool-id>/blocks`
+- `page` (int, default `0`)
+- `pageSize` (int, default `15`)
+- `topMinersRange` (uint, default `24`) — Lookback window in hours
+
+### `GET /api/pools/<pool-id>/blocks` and `/api/v2/pools/<pool-id>/blocks`
+
 Returns blocks found by the pool.
 
 **Query Parameters:**
-* `page` (int, default `0`)
-* `pageSize` (int, default `15`)
-* `state` (repeatable: `confirmed`, `pending`, `orphaned`)
+
+- `page` (int, default `0`)
+- `pageSize` (int, default `15`)
+- `state` (repeatable: `confirmed`, `pending`, `orphaned`)
 
 **V1 Response (`Block[]`):**
+
 ```json
 [
   {
@@ -213,15 +235,17 @@ Returns blocks found by the pool.
 ```
 
 **V2 Response (`PagedResultResponse<Block[]>`):**
+
 ```json
 {
-  "result": [ ... ],
+  "result": [],
   "pageCount": 4,
   "success": true
 }
 ```
 
-### `GET /api/pools/<pool-id>/payments` & `/api/v2/pools/<pool-id>/payments`
+### `GET /api/pools/<pool-id>/payments` and `/api/v2/pools/<pool-id>/payments`
+
 Returns payments issued by the pool. Accepts `page` (default `0`) and `pageSize` (default `15`). V2 wraps the array in `{ "result": [...], "pageCount": <uint>, "success": true }`.
 
 ---
@@ -231,12 +255,15 @@ Returns payments issued by the pool. Accepts `page` (default `0`) and `pageSize`
 > **Note:** For Ethereum-family pools, `<address>` is normalized to lowercase by the API.
 
 ### `GET /api/pools/<pool-id>/miners/<address>`
+
 Returns current miner stats and worker performance samples directly (no outer wrapper object).
 
 **Query Parameters:**
-* `perfMode` — `Hour` (3-minute samples), `Day` (default, hourly samples), or `Month` (daily samples)
+
+- `perfMode` — `Hour` (3-minute samples), `Day` (default, hourly samples), or `Month` (daily samples)
 
 **Example Response:**
+
 ```json
 {
   "pendingShares": 16000,
@@ -268,30 +295,38 @@ Returns current miner stats and worker performance samples directly (no outer wr
 }
 ```
 
-> `workers` is a dictionary keyed by worker name (or `""` for the unnamed default worker). Sum all entries to get total miner hashrate.
+> **Note:** `workers` is a dictionary keyed by worker name (or `""` for the unnamed default worker). Sum all entries to get total miner hashrate.
 
-### `GET /api/pools/<pool-id>/miners/<address>/payments` & `/api/v2/.../payments`
+### `GET /api/pools/<pool-id>/miners/<address>/payments` and `/api/v2/.../payments`
+
 Returns payments sent to the miner (`page`, `pageSize`).
 
-### `GET /api/pools/<pool-id>/miners/<address>/balancechanges` & `/api/v2/.../balancechanges`
+### `GET /api/pools/<pool-id>/miners/<address>/balancechanges` and `/api/v2/.../balancechanges`
+
 Returns balance change records (`poolId`, `address`, `amount`, `usage`, `created`). Accepts `page` and `pageSize`.
 
-### `GET /api/pools/<pool-id>/miners/<address>/earnings/daily` & `/api/v2/.../earnings/daily`
+### `GET /api/pools/<pool-id>/miners/<address>/earnings/daily` and `/api/v2/.../earnings/daily`
+
 Returns daily earnings entries (`amount`, `date`). Accepts `page` and `pageSize`.
 
 ### `GET /api/pools/<pool-id>/miners/<address>/performance`
+
 Returns `WorkerPerformanceStatsContainer[]` for the miner.
 
 **Query Parameters:**
-* `mode` — `Hour`, `Day` (default), or `Month`
+
+- `mode` — `Hour`, `Day` (default), or `Month`
 
 ### `GET /api/pools/<pool-id>/miners/<address>/settings`
+
 Returns `{ "paymentThreshold": <decimal> }` (or `404` if the miner has no custom settings stored).
 
 ### `POST /api/pools/<pool-id>/miners/<address>/settings`
+
 Allows a miner to update their minimum payout threshold by proving ownership with an IP address that recently submitted shares for that wallet. Clamped to at least the pool's `paymentProcessing.minimumPayment`.
 
 **Request Body:**
+
 ```json
 {
   "ipAddress": "203.0.113.10",
@@ -307,11 +342,11 @@ Allows a miner to update their minimum payout threshold by proving ownership wit
 
 All `/api/admin/*` routes are protected by `IPAccessWhitelistMiddleware` (`api.adminIpWhitelist`, defaulting to localhost only).
 
-* `GET /api/admin/stats/gc` — Returns `.NET` GC counts (`gcGen0`, `gcGen1`, `gcGen2`), `memAllocated`, and `maxFullGcDuration`.
-* `POST /api/admin/forcegc` — Triggers a full Gen 2 garbage collection (`"Ok"`).
-* `GET /api/admin/pools/<pool-id>/miners/<address>/getbalance` — Returns the current database balance (`decimal`).
-* `GET /api/admin/pools/<pool-id>/miners/<address>/settings` — Reads miner settings without IP verification.
-* `POST /api/admin/pools/<pool-id>/miners/<address>/settings` — Updates miner settings (`{ "paymentThreshold": 0.5 }`) without miner IP verification.
+- `GET /api/admin/stats/gc` — Returns `.NET` GC counts (`gcGen0`, `gcGen1`, `gcGen2`), `memAllocated`, and `maxFullGcDuration`.
+- `POST /api/admin/forcegc` — Triggers a full Gen 2 garbage collection (`"Ok"`).
+- `GET /api/admin/pools/<pool-id>/miners/<address>/getbalance` — Returns the current database balance (`decimal`).
+- `GET /api/admin/pools/<pool-id>/miners/<address>/settings` — Reads miner settings without IP verification.
+- `POST /api/admin/pools/<pool-id>/miners/<address>/settings` — Updates miner settings (`{ "paymentThreshold": 0.5 }`) without miner IP verification.
 
 ---
 

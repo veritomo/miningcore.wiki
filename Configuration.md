@@ -4,8 +4,8 @@ Ready-to-adapt pool configs for several coins are available in [`examples/`](htt
 
 ## Command-Line Options
 
-```console
-Miningcore -c config.json
+```sh
+./Miningcore -c config.json
 ```
 
 | Flag | Description |
@@ -20,9 +20,10 @@ Miningcore -c config.json
 
 ## Annotated Cluster & Pool Configuration (`config.json`)
 
-> **Important notes vs. older configs:**
-> * `paymentProcessing.interval` at the cluster level is in **seconds** (default `600`), *not* milliseconds.
-> * `shareRecoveryFile` is a **top-level property** on the root object (default `"recovered-shares.txt"`), *not* inside `paymentProcessing`.
+> **Important:**
+>
+> - `paymentProcessing.interval` at the cluster level is in **seconds** (default `600`), *not* milliseconds.
+> - `shareRecoveryFile` is a **top-level property** on the root object (default `"recovered-shares.txt"`), *not* inside `paymentProcessing`.
 
 ```jsonc
 {
@@ -226,24 +227,29 @@ Miningcore -c config.json
 Depending on the `family` of the selected `coin` in `coins.json`, additional properties are supported on the pool, daemon, or pool `paymentProcessing` objects:
 
 ### Bitcoin Family
-* **Pool:** `addressType` (`Legacy`, `BechSegwit`, `BCash`), `maxActiveJobs` (default `12`), `hasLegacyDaemon`, `hasBrokenSendMany`, `coinbaseTxComment`, `btStream`, `gbtArgs`
-* **Daemon:** `minimumConfirmations`, `zmqBlockNotifySocket`, `zmqBlockNotifyTopic`
-* **Pool `paymentProcessing`:** `walletPassword`, `minersPayTxFees`
 
-### Equihash Family (e.g. Zcash, Flux, Bitcoin Gold)
-* **Pool:** `z-address` (shielded pool address required for payouts), `gbtArgs`
+- **Pool:** `addressType` (`Legacy`, `BechSegwit`, `BCash`), `maxActiveJobs` (default `12`), `hasLegacyDaemon`, `hasBrokenSendMany`, `coinbaseTxComment`, `btStream`, `gbtArgs`
+- **Daemon:** `minimumConfirmations`, `zmqBlockNotifySocket`, `zmqBlockNotifyTopic`
+- **Pool `paymentProcessing`:** `walletPassword`, `minersPayTxFees`
+
+### Equihash Family (e.g., Zcash, Flux, Bitcoin Gold)
+
+- **Pool:** `z-address` (shielded pool address required for payouts), `gbtArgs`
 
 ### Cryptonote Family (Monero)
-* **Pool:** `randomXRealm`, `randomXFlagsOverride`, `randomXFlagsAdd`, `randomXVMCount` (`-1` for CPU core count), `btStream`
-* **Daemon:** `category: "wallet"` on the `monero-wallet-rpc` entry; `zmqBlockNotifySocket`, `zmqBlockNotifyTopic` on `monerod`
-* **Pool `paymentProcessing`:** `minimumPaymentToPaymentId`
 
-### Ethereum PoW Family (e.g. `ethereum-pow`, `callisto`)
-* **Pool:** `dagDir`, `chainTypeOverride` (e.g. `Ethereum`, `Main`, `MainPow`, `EtherOne`, `Pink`), `btStream`
-* **Daemon:** `portWs`, `httpPathWs`, `sslWs`, `notifyWorkUrl`
-* **Pool `paymentProcessing`:** `keepTransactionFees`, `keepUncles`, `gas`, `maxFeePerGas`, `blockSearchOffset` (default `50`)
+- **Pool:** `randomXRealm`, `randomXFlagsOverride`, `randomXFlagsAdd`, `randomXVMCount` (`-1` for CPU core count), `btStream`
+- **Daemon:** `category: "wallet"` on the `monero-wallet-rpc` entry; `zmqBlockNotifySocket`, `zmqBlockNotifyTopic` on `monerod`
+- **Pool `paymentProcessing`:** `minimumPaymentToPaymentId`
+
+### Ethereum PoW Family (e.g., `ethereum-pow`, `callisto`)
+
+- **Pool:** `dagDir`, `chainTypeOverride` (e.g., `Ethereum`, `Main`, `MainPow`, `EtherOne`, `Pink`), `btStream`
+- **Daemon:** `portWs`, `httpPathWs`, `sslWs`, `notifyWorkUrl`
+- **Pool `paymentProcessing`:** `keepTransactionFees`, `keepUncles`, `gas`, `maxFeePerGas`, `blockSearchOffset` (default `50`)
 
 ### Ergo Family
-* **Pool:** `maxActiveJobs`, `extraNonce1Size`, `btStream`
-* **Daemon:** `apiKey` (cleartext Ergo node API key)
-* **Pool `paymentProcessing`:** `walletPassword`, `minimumConfirmations`
+
+- **Pool:** `maxActiveJobs`, `extraNonce1Size`, `btStream`
+- **Daemon:** `apiKey` (cleartext Ergo node API key)
+- **Pool `paymentProcessing`:** `walletPassword`, `minimumConfirmations`
